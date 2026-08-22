@@ -1,3 +1,11 @@
 .worktrees/
 .superpowers/
 data/
+__pycache__/
+*.pyc
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+app_data/
+outputs/
+extracted_images/
