@@ -28,10 +28,11 @@
           <p class="eyebrow">Upload Excel</p>
           <h2>Score locally, export whenever you want.</h2>
           <p>Your workbook stays in this browser. The page reads embedded images, saves progress locally, and downloads a full scored Excel file.</p>
+          <button id="template-button" class="button button-secondary template-button" type="button">Download Excel template</button>
         </div>
         <label class="upload-box" for="workbook-input">
           <span>Choose .xlsx file</span>
-          <small>Expected columns: Image Name, Image Id, Image, Please Enter Your Answer (1-10)</small>
+          <small>Expected columns on row 2: Image Name, Image Id, Image, Please Enter Your Answer (1-10)</small>
         </label>
         <input id="workbook-input" type="file" accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet">
         <div id="upload-message" class="message" role="status"></div>

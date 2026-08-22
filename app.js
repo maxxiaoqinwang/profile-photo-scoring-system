@@ -2,8 +2,10 @@ const XLSX_NS = "http://schemas.openxmlformats.org/spreadsheetml/2006/main";
 const REL_NS = "http://schemas.openxmlformats.org/package/2006/relationships";
 const OD_REL_NS = "http://schemas.openxmlformats.org/officeDocument/2006/relationships";
 const DRAWING_NS = "http://schemas.openxmlformats.org/drawingml/2006/spreadsheetDrawing";
+const IMAGE_HEADER = "Image";
 const ANSWER_HEADER = "Please Enter Your Answer (1-10)";
 const EXAMPLE_IMAGE_ID = "Example";
+const TEMPLATE_FILENAME = "profile-photo-scoring-template.xlsx";
 
 const state = {
   fileName: "",
@@ -22,6 +24,7 @@ const state = {
 };
 
 const workbookInput = document.querySelector("#workbook-input");
+const templateButton = document.querySelector("#template-button");
 const uploadPanel = document.querySelector("#upload-panel");
 const uploadMessage = document.querySelector("#upload-message");
 const scoringShell = document.querySelector("#scoring-shell");
@@ -94,6 +97,9 @@ function cellValue(cell, sharedStrings) {
   if (cell.getAttribute("t") === "s") {
     return sharedStrings[Number(value)] || "";
   }
+  if (cell.getAttribute("t") === "inlineStr") {
+    return textContent(cell, "t");
+  }
   return value;
 }
 
@@ -121,6 +127,90 @@ async function workbookFingerprint(file, bytes) {
   const digest = await crypto.subtle.digest("SHA-256", bytes.slice(0, Math.min(bytes.byteLength, 65536)));
   const prefix = [...new Uint8Array(digest)].slice(0, 8).map((b) => b.toString(16).padStart(2, "0")).join("");
   return `profile-scoring:${file.name}:${file.size}:${file.lastModified}:${prefix}`;
+}
+
+function escapeXml(value) {
+  return String(value)
+    .replaceAll("&", "&amp;")
+    .replaceAll("<", "&lt;")
+    .replaceAll(">", "&gt;")
+    .replaceAll('"', "&quot;")
+    .replaceAll("'", "&apos;");
+}
+
+function inlineStringCell(ref, value) {
+  return `<c r="${ref}" t="inlineStr"><is><t>${escapeXml(value)}</t></is></c>`;
+}
+
+async function createTemplateWorkbook() {
+  const zip = new JSZip();
+  const contentTypes = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">
+  <Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>
+  <Default Extension="xml" ContentType="application/xml"/>
+  <Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/>
+  <Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>
+  <Override PartName="/docProps/core.xml" ContentType="application/vnd.openxmlformats-package.core-properties+xml"/>
+  <Override PartName="/docProps/app.xml" ContentType="application/vnd.openxmlformats-officedocument.extended-properties+xml"/>
+</Types>`;
+  const rootRels = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<Relationships xmlns="${REL_NS}">
+  <Relationship Id="rId1" Type="${OD_REL_NS}/officeDocument" Target="xl/workbook.xml"/>
+  <Relationship Id="rId2" Type="${OD_REL_NS}/extended-properties" Target="docProps/app.xml"/>
+  <Relationship Id="rId3" Type="http://schemas.openxmlformats.org/package/2006/relationships/metadata/core-properties" Target="docProps/core.xml"/>
+</Relationships>`;
+  const workbook = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<workbook xmlns="${XLSX_NS}" xmlns:r="${OD_REL_NS}">
+  <sheets><sheet name="Sample1" sheetId="1" r:id="rId1"/></sheets>
+</workbook>`;
+  const workbookRels = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<Relationships xmlns="${REL_NS}">
+  <Relationship Id="rId1" Type="${OD_REL_NS}/worksheet" Target="worksheets/sheet1.xml"/>
+</Relationships>`;
+  const sheet = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<worksheet xmlns="${XLSX_NS}">
+  <cols>
+    <col min="1" max="1" width="28" customWidth="1"/>
+    <col min="2" max="2" width="18" customWidth="1"/>
+    <col min="3" max="3" width="24" customWidth="1"/>
+    <col min="4" max="4" width="32" customWidth="1"/>
+  </cols>
+  <sheetData>
+    <row r="1">${inlineStringCell("A1", "Profile photo scoring template - keep this header row on row 2.")}</row>
+    <row r="2">${inlineStringCell("A2", "Image Name")}${inlineStringCell("B2", "Image Id")}${inlineStringCell("C2", IMAGE_HEADER)}${inlineStringCell("D2", ANSWER_HEADER)}</row>
+    <row r="3">${inlineStringCell("A3", "example_profile.jpg")}${inlineStringCell("B3", EXAMPLE_IMAGE_ID)}${inlineStringCell("C3", "Insert image here")}</row>
+  </sheetData>
+  <mergeCells count="1"><mergeCell ref="A1:D1"/></mergeCells>
+</worksheet>`;
+  const core = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<cp:coreProperties xmlns:cp="http://schemas.openxmlformats.org/package/2006/metadata/core-properties" xmlns:dc="http://purl.org/dc/elements/1.1/">
+  <dc:title>Profile photo scoring template</dc:title>
+</cp:coreProperties>`;
+  const app = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<Properties xmlns="http://schemas.openxmlformats.org/officeDocument/2006/extended-properties">
+  <Application>Profile Photo Scoring</Application>
+</Properties>`;
+
+  zip.file("[Content_Types].xml", contentTypes);
+  zip.file("_rels/.rels", rootRels);
+  zip.file("xl/workbook.xml", workbook);
+  zip.file("xl/_rels/workbook.xml.rels", workbookRels);
+  zip.file("xl/worksheets/sheet1.xml", sheet);
+  zip.file("docProps/core.xml", core);
+  zip.file("docProps/app.xml", app);
+  return zip.generateAsync({ type: "blob", mimeType: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" });
+}
+
+async function downloadTemplateWorkbook() {
+  const blob = await createTemplateWorkbook();
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = TEMPLATE_FILENAME;
+  link.click();
+  URL.revokeObjectURL(url);
+  uploadMessage.textContent = "Template downloaded. Add one embedded image per row in the Image column.";
+  uploadMessage.classList.remove("error");
 }
 
 function createProgress(records) {
@@ -170,10 +260,16 @@ function saveProgress() {
 async function parseWorkbook(file) {
   const bytes = await file.arrayBuffer();
   const zip = await JSZip.loadAsync(bytes);
-  const sharedStrings = getSharedStrings(await zip.file("xl/sharedStrings.xml").async("text"));
+  const sharedStringsFile = zip.file("xl/sharedStrings.xml");
+  const sharedStrings = sharedStringsFile ? getSharedStrings(await sharedStringsFile.async("text")) : [];
   const sheetXml = await zip.file(state.sheetPath).async("text");
-  const drawingXml = await zip.file(state.drawingPath).async("text");
-  const drawingRelsXml = await zip.file(state.drawingRelsPath).async("text");
+  const drawingFile = zip.file(state.drawingPath);
+  const drawingRelsFile = zip.file(state.drawingRelsPath);
+  if (!drawingFile || !drawingRelsFile) {
+    throw new Error("No embedded images were found. Insert pictures in the Image column before uploading.");
+  }
+  const drawingXml = await drawingFile.async("text");
+  const drawingRelsXml = await drawingRelsFile.async("text");
   const imageByRow = new Map(drawingAnchors(drawingXml, drawingRelsXml).map((anchor) => [anchor.excelRow, anchor.mediaPath]));
   const sheetDoc = parseXml(sheetXml);
   const headerRow = sheetDoc.querySelector('row[r="2"]');
@@ -404,3 +500,4 @@ previousButton.addEventListener("click", () => move(-1));
 nextButton.addEventListener("click", () => move(1));
 exportButton.addEventListener("click", exportWorkbook);
 resetButton.addEventListener("click", resetProgress);
+templateButton.addEventListener("click", downloadTemplateWorkbook);

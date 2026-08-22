@@ -98,6 +98,10 @@ h2 {
   line-height: 1.6;
 }
 
+.template-button {
+  margin-top: 12px;
+}
+
 .upload-box {
   display: grid;
   gap: 12px;
