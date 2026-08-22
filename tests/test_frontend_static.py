@@ -12,11 +12,18 @@ class FrontendStaticTests(unittest.TestCase):
         self.assertIn('id="previous-button"', html)
         self.assertIn('id="next-button"', html)
         self.assertIn('id="export-button"', html)
+        self.assertIn('id="distribution-bars"', html)
+        self.assertIn('id="distribution-total"', html)
 
     def test_app_js_does_not_register_keyboard_shortcuts(self):
         js = (ROOT / "web" / "app.js").read_text(encoding="utf-8")
         self.assertNotIn("keydown", js)
         self.assertNotIn("keyup", js)
+
+    def test_app_js_renders_live_score_distribution(self):
+        js = (ROOT / "web" / "app.js").read_text(encoding="utf-8")
+        self.assertIn("function scoreDistribution()", js)
+        self.assertIn("function renderDistribution()", js)
 
 
 if __name__ == "__main__":

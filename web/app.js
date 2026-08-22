@@ -19,6 +19,8 @@ const nextButton = document.querySelector("#next-button");
 const exportButton = document.querySelector("#export-button");
 const saveStatus = document.querySelector("#save-status");
 const message = document.querySelector("#message");
+const distributionBars = document.querySelector("#distribution-bars");
+const distributionTotal = document.querySelector("#distribution-total");
 
 function showMessage(text, isError = false) {
   message.textContent = text;
@@ -52,6 +54,39 @@ function currentRecord() {
 
 function scoredCount() {
   return Object.keys(state.progress.scores || {}).length;
+}
+
+function scoreDistribution() {
+  const counts = Array.from({ length: 10 }, () => 0);
+  Object.values(state.progress.scores || {}).forEach((score) => {
+    if (Number.isInteger(score) && score >= 1 && score <= 10) {
+      counts[score - 1] += 1;
+    }
+  });
+  return counts;
+}
+
+function renderDistribution() {
+  const counts = scoreDistribution();
+  const total = counts.reduce((sum, count) => sum + count, 0);
+  const maxCount = Math.max(...counts, 1);
+  distributionTotal.textContent = `${total} scored`;
+  distributionBars.innerHTML = "";
+
+  counts.forEach((count, index) => {
+    const score = index + 1;
+    const item = document.createElement("div");
+    item.className = "distribution-item";
+    item.innerHTML = `
+      <span class="distribution-score">${score}</span>
+      <span class="distribution-track" aria-hidden="true">
+        <span class="distribution-fill" style="width: ${Math.round((count / maxCount) * 100)}%"></span>
+      </span>
+      <span class="distribution-count">${count}</span>
+    `;
+    item.setAttribute("aria-label", `Score ${score}: ${count}`);
+    distributionBars.appendChild(item);
+  });
 }
 
 function renderScoreButtons(record) {
@@ -101,6 +136,7 @@ function render() {
 
   previousButton.disabled = index <= 0;
   nextButton.disabled = index >= state.total - 1;
+  renderDistribution();
   renderScoreButtons(record);
 }
 
