@@ -8,7 +8,7 @@ from pathlib import Path
 from urllib.parse import unquote, urlparse
 
 from .config import IMAGE_DIR, MANIFEST_PATH, OUTPUT_DIR, PROGRESS_PATH, SOURCE_WORKBOOK, WEB_DIR
-from .excel_io import build_manifest, export_scores
+from .excel_io import build_manifest, create_template_bytes, export_scores
 from .state import create_progress, load_progress, save_progress, set_score
 
 
@@ -21,6 +21,10 @@ def clamp_index(index: int, total: int) -> int:
 def export_filename(scored: int, total: int, timestamp: str | None = None) -> str:
     stamp = timestamp or datetime.now().strftime("%Y%m%d-%H%M%S")
     return f"scored-progress-{scored}-of-{total}-{stamp}.xlsx"
+
+
+def template_filename() -> str:
+    return "profile-photo-scoring-template.xlsx"
 
 
 def parse_score_payload(payload: dict) -> tuple[str, int, int]:
@@ -107,6 +111,12 @@ class ScoringHandler(BaseHTTPRequestHandler):
                 self._send_file(IMAGE_DIR / filename)
             elif path == "/api/session":
                 self._send_json(session_payload())
+            elif path == "/api/template":
+                self._send_download(
+                    create_template_bytes(),
+                    template_filename(),
+                    "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+                )
             else:
                 self._send_json({"error": "not found"}, status=404)
         except Exception as exc:
@@ -181,9 +191,14 @@ class ScoringHandler(BaseHTTPRequestHandler):
             return
         content_type = mimetypes.guess_type(path.name)[0] or "application/octet-stream"
         body = path.read_bytes()
+        self._send_download(body, path.name, content_type, attachment=False)
+
+    def _send_download(self, body: bytes, filename: str, content_type: str, attachment: bool = True) -> None:
         self.send_response(200)
         self.send_header("Content-Type", content_type)
         self.send_header("Content-Length", str(len(body)))
+        if attachment:
+            self.send_header("Content-Disposition", f'attachment; filename="{filename}"')
         self.end_headers()
         self.wfile.write(body)
 

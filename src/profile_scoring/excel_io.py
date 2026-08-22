@@ -1,11 +1,13 @@
 from __future__ import annotations
 
+from io import BytesIO
 import shutil
 from pathlib import Path
 
 import openpyxl
+from openpyxl.styles import Alignment, Font, PatternFill
 
-from .config import ANSWER_COLUMN, EXAMPLE_IMAGE_ID, IMAGE_ID_COLUMN, IMAGE_NAME_COLUMN, SHEET_NAME
+from .config import ANSWER_COLUMN, EXAMPLE_IMAGE_ID, IMAGE_COLUMN, IMAGE_ID_COLUMN, IMAGE_NAME_COLUMN, SHEET_NAME
 
 
 def _header_map(ws) -> dict[str, int]:
@@ -81,3 +83,48 @@ def export_scores(source_workbook: Path, output_path: Path, manifest: list[dict]
 
     wb.save(output_path)
     return output_path
+
+
+def _template_workbook():
+    wb = openpyxl.Workbook()
+    ws = wb.active
+    ws.title = SHEET_NAME
+
+    ws["A1"] = "Profile photo scoring template - keep this header row on row 2."
+    ws["A2"] = IMAGE_NAME_COLUMN
+    ws["B2"] = IMAGE_ID_COLUMN
+    ws["C2"] = IMAGE_COLUMN
+    ws["D2"] = ANSWER_COLUMN
+    ws["A3"] = "example_profile.jpg"
+    ws["B3"] = EXAMPLE_IMAGE_ID
+    ws["C3"] = "Insert image here"
+
+    ws.merge_cells("A1:D1")
+    ws.freeze_panes = "A3"
+    widths = {"A": 28, "B": 18, "C": 24, "D": 32}
+    for column, width in widths.items():
+        ws.column_dimensions[column].width = width
+
+    header_fill = PatternFill(fill_type="solid", fgColor="D9F4EF")
+    for cell in ws[2]:
+        cell.font = Font(bold=True)
+        cell.fill = header_fill
+        cell.alignment = Alignment(vertical="center")
+
+    ws["A1"].font = Font(italic=True, color="667085")
+    ws["A1"].alignment = Alignment(wrap_text=True)
+    ws["C3"].font = Font(italic=True, color="667085")
+    ws["C3"].alignment = Alignment(wrap_text=True)
+    return wb
+
+
+def create_template_workbook(output_path: Path) -> Path:
+    output_path.parent.mkdir(parents=True, exist_ok=True)
+    _template_workbook().save(output_path)
+    return output_path
+
+
+def create_template_bytes() -> bytes:
+    buffer = BytesIO()
+    _template_workbook().save(buffer)
+    return buffer.getvalue()

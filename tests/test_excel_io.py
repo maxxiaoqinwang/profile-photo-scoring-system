@@ -5,7 +5,8 @@ from pathlib import Path
 import openpyxl
 
 from profile_scoring.config import SOURCE_WORKBOOK
-from profile_scoring.excel_io import build_manifest, export_scores
+from profile_scoring.config import ANSWER_COLUMN, IMAGE_ID_COLUMN, IMAGE_NAME_COLUMN
+from profile_scoring.excel_io import build_manifest, create_template_workbook, export_scores
 
 
 class ExcelIoTests(unittest.TestCase):
@@ -31,6 +32,21 @@ class ExcelIoTests(unittest.TestCase):
             self.assertEqual(ws.cell(row=first["excel_row"], column=4).value, 7)
             second = manifest[1]
             self.assertIsNone(ws.cell(row=second["excel_row"], column=4).value)
+
+    def test_template_workbook_uses_expected_scoring_layout(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            output = Path(tmp) / "template.xlsx"
+            create_template_workbook(output)
+
+            wb = openpyxl.load_workbook(output)
+            ws = wb["Sample1"]
+            headers = [cell.value for cell in ws[2][:4]]
+
+            self.assertEqual(headers, [IMAGE_NAME_COLUMN, IMAGE_ID_COLUMN, "Image", ANSWER_COLUMN])
+            self.assertIn("keep this header row", ws["A1"].value)
+            self.assertEqual(ws["A3"].value, "example_profile.jpg")
+            self.assertEqual(ws["B3"].value, "Example")
+            self.assertIsNone(ws["D3"].value)
 
 
 if __name__ == "__main__":

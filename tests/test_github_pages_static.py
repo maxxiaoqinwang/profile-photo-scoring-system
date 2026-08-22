@@ -9,6 +9,7 @@ class GithubPagesStaticTests(unittest.TestCase):
     def test_static_app_has_upload_scoring_export_and_distribution_controls(self):
         html = (ROOT / "github-pages" / "index.html").read_text(encoding="utf-8")
         self.assertIn('id="workbook-input"', html)
+        self.assertIn('id="template-button"', html)
         self.assertIn('id="score-buttons"', html)
         self.assertIn('id="previous-button"', html)
         self.assertIn('id="next-button"', html)
@@ -21,9 +22,16 @@ class GithubPagesStaticTests(unittest.TestCase):
         self.assertIn("JSZip", js)
         self.assertIn("parseWorkbook", js)
         self.assertIn("exportWorkbook", js)
+        self.assertIn("createTemplateWorkbook", js)
+        self.assertIn("downloadTemplateWorkbook", js)
         self.assertIn("localStorage", js)
         self.assertNotIn("/api/", js)
         self.assertNotIn("fetch(", js)
+
+    def test_static_app_handles_template_workbooks_without_shared_strings(self):
+        js = (ROOT / "github-pages" / "app.js").read_text(encoding="utf-8")
+        self.assertIn('zip.file("xl/sharedStrings.xml")', js)
+        self.assertIn('cell.getAttribute("t") === "inlineStr"', js)
 
     def test_static_app_keeps_click_only_scoring(self):
         js = (ROOT / "github-pages" / "app.js").read_text(encoding="utf-8")

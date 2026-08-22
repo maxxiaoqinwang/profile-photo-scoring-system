@@ -17,6 +17,7 @@ const currentScore = document.querySelector("#current-score");
 const previousButton = document.querySelector("#previous-button");
 const nextButton = document.querySelector("#next-button");
 const exportButton = document.querySelector("#export-button");
+const templateButton = document.querySelector("#template-button");
 const saveStatus = document.querySelector("#save-status");
 const message = document.querySelector("#message");
 const distributionBars = document.querySelector("#distribution-bars");
@@ -199,6 +200,11 @@ async function exportCurrentResults() {
   }
 }
 
+function downloadTemplateWorkbook() {
+  window.location.href = "/api/template";
+  showMessage("Downloading Excel template.");
+}
+
 async function loadSession() {
   try {
     const payload = await requestJson("/api/session");
@@ -218,5 +224,6 @@ async function loadSession() {
 previousButton.addEventListener("click", () => move(-1));
 nextButton.addEventListener("click", () => move(1));
 exportButton.addEventListener("click", exportCurrentResults);
+templateButton.addEventListener("click", downloadTemplateWorkbook);
 
 loadSession();

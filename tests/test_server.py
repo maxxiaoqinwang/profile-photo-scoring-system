@@ -1,6 +1,6 @@
 import unittest
 
-from profile_scoring.server import clamp_index, export_filename, parse_score_payload
+from profile_scoring.server import clamp_index, export_filename, parse_score_payload, template_filename
 
 
 class ServerHelperTests(unittest.TestCase):
@@ -27,6 +27,9 @@ class ServerHelperTests(unittest.TestCase):
     def test_export_filename_contains_progress_counts_and_timestamp(self):
         name = export_filename(scored=100, total=800, timestamp="20260822-1530")
         self.assertEqual(name, "scored-progress-100-of-800-20260822-1530.xlsx")
+
+    def test_template_filename_is_stable(self):
+        self.assertEqual(template_filename(), "profile-photo-scoring-template.xlsx")
 
 
 if __name__ == "__main__":

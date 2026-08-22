@@ -12,6 +12,7 @@ class FrontendStaticTests(unittest.TestCase):
         self.assertIn('id="previous-button"', html)
         self.assertIn('id="next-button"', html)
         self.assertIn('id="export-button"', html)
+        self.assertIn('id="template-button"', html)
         self.assertIn('id="distribution-bars"', html)
         self.assertIn('id="distribution-total"', html)
 
@@ -25,6 +26,11 @@ class FrontendStaticTests(unittest.TestCase):
         self.assertIn("function scoreDistribution()", js)
         self.assertIn("function renderDistribution()", js)
         self.assertIn("distribution-histogram-bar", js)
+
+    def test_local_app_has_template_download_handler(self):
+        js = (ROOT / "web" / "app.js").read_text(encoding="utf-8")
+        self.assertIn("downloadTemplateWorkbook", js)
+        self.assertIn("/api/template", js)
 
     def test_distribution_is_rendered_as_histogram(self):
         css = (ROOT / "web" / "styles.css").read_text(encoding="utf-8")

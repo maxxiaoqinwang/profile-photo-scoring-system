@@ -308,6 +308,16 @@ h1 {
   background: var(--accent-soft);
 }
 
+.button-ghost {
+  border-color: transparent;
+  background: transparent;
+  color: var(--ink);
+}
+
+.button-ghost:hover {
+  background: #eef1f5;
+}
+
 .message {
   min-height: 42px;
   padding: 10px 12px;
