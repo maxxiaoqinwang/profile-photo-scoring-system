@@ -9,3 +9,5 @@ __pycache__/
 app_data/
 outputs/
 extracted_images/
+output/
+.playwright-cli/

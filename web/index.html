@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Profile Photo Scoring</title>
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='3' fill='%230f766e'/%3E%3Ccircle cx='8' cy='6' r='3' fill='white'/%3E%3Cpath d='M3 15c.7-3 2.4-4.5 5-4.5s4.3 1.5 5 4.5' fill='white'/%3E%3C/svg%3E">
+    <link rel="stylesheet" href="/static/styles.css">
+  </head>
+  <body>
+    <header class="topbar">
+      <div>
+        <p class="eyebrow">Local scoring session</p>
+        <h1>Profile Photo Scoring</h1>
+      </div>
+      <div class="topbar-actions">
+        <span id="save-status" class="status">Loading...</span>
+        <button id="export-button" class="button button-secondary" type="button">Export current results</button>
+      </div>
+    </header>
+
+    <main class="app-shell">
+      <section class="image-stage" aria-label="Current profile photo">
+        <div id="image-frame" class="image-frame">
+          <img id="photo" alt="Current profile photo">
+          <div id="empty-state" class="empty-state">Loading image...</div>
+        </div>
+      </section>
+
+      <aside class="score-panel" aria-label="Scoring controls">
+        <div class="progress-block">
+          <div>
+            <p class="panel-label">Position</p>
+            <p id="position-text" class="panel-value">-</p>
+          </div>
+          <div class="meter" aria-hidden="true">
+            <div id="meter-fill"></div>
+          </div>
+          <p id="progress-text" class="muted">-</p>
+        </div>
+
+        <div class="metadata">
+          <p class="panel-label">Image Id</p>
+          <p id="image-id" class="metadata-value">-</p>
+          <p class="panel-label">Image Name</p>
+          <p id="image-name" class="metadata-value metadata-name">-</p>
+        </div>
+
+        <div class="score-block">
+          <p class="panel-label">Score</p>
+          <div id="score-buttons" class="score-grid" aria-label="Choose score from 1 to 10"></div>
+          <p id="current-score" class="muted">No score yet</p>
+        </div>
+
+        <div class="navigation-row">
+          <button id="previous-button" class="button button-secondary" type="button">Previous</button>
+          <button id="next-button" class="button button-secondary" type="button">Next</button>
+        </div>
+
+        <div id="message" class="message" role="status"></div>
+      </aside>
+    </main>
+
+    <script src="/static/app.js"></script>
+  </body>
+</html>
