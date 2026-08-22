@@ -30,6 +30,15 @@ class GithubPagesStaticTests(unittest.TestCase):
         self.assertNotIn("keydown", js)
         self.assertNotIn("keyup", js)
 
+    def test_static_distribution_is_rendered_as_histogram(self):
+        js = (ROOT / "github-pages" / "app.js").read_text(encoding="utf-8")
+        css = (ROOT / "github-pages" / "styles.css").read_text(encoding="utf-8")
+        self.assertIn("distribution-histogram-bar", js)
+        self.assertIn(".distribution-histogram", css)
+        self.assertIn(".distribution-histogram-bar", css)
+        self.assertNotIn(".distribution-track", css)
+        self.assertNotIn(".distribution-fill", css)
+
 
 if __name__ == "__main__":
     unittest.main()

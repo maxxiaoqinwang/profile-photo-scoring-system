@@ -24,6 +24,14 @@ class FrontendStaticTests(unittest.TestCase):
         js = (ROOT / "web" / "app.js").read_text(encoding="utf-8")
         self.assertIn("function scoreDistribution()", js)
         self.assertIn("function renderDistribution()", js)
+        self.assertIn("distribution-histogram-bar", js)
+
+    def test_distribution_is_rendered_as_histogram(self):
+        css = (ROOT / "web" / "styles.css").read_text(encoding="utf-8")
+        self.assertIn(".distribution-histogram", css)
+        self.assertIn(".distribution-histogram-bar", css)
+        self.assertNotIn(".distribution-track", css)
+        self.assertNotIn(".distribution-fill", css)
 
 
 if __name__ == "__main__":

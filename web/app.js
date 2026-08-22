@@ -78,10 +78,10 @@ function renderDistribution() {
     const item = document.createElement("div");
     item.className = "distribution-item";
     item.innerHTML = `
-      <span class="distribution-score">${score}</span>
-      <span class="distribution-track" aria-hidden="true">
-        <span class="distribution-fill" style="width: ${Math.round((count / maxCount) * 100)}%"></span>
+      <span class="distribution-histogram" aria-hidden="true">
+        <span class="distribution-histogram-bar" style="height: ${Math.round((count / maxCount) * 100)}%"></span>
       </span>
+      <span class="distribution-score">${score}</span>
       <span class="distribution-count">${count}</span>
     `;
     item.setAttribute("aria-label", `Score ${score}: ${count}`);
